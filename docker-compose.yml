@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: daggerheart-db
+    environment:
+      POSTGRES_USER: daggerheart
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: daggerheart_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # ← keep this
+      
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U daggerheart -d daggerheart_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
