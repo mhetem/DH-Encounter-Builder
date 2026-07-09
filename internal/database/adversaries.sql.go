@@ -28,7 +28,7 @@ type ShowAllAdversariesParams struct {
 }
 
 func (q *Queries) ShowAllAdversaries(ctx context.Context, arg ShowAllAdversariesParams) ([]Adversary, error) {
-	rows, err := q.db.QueryContext(ctx, showAllAdversaries, arg.Tier, arg.Type, arg.Column3)
+	rows, err := q.db.Query(ctx, showAllAdversaries, arg.Tier, arg.Type, arg.Column3)
 	if err != nil {
 		return nil, err
 	}
@@ -56,9 +56,6 @@ func (q *Queries) ShowAllAdversaries(ctx context.Context, arg ShowAllAdversaries
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

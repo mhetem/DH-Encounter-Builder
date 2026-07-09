@@ -4,10 +4,6 @@
 
 package database
 
-import (
-	"github.com/sqlc-dev/pqtype"
-)
-
 type Adversary struct {
 	ID             int32
 	Slug           string
@@ -22,6 +18,6 @@ type Adversary struct {
 	ThresholdMajor string
 	Hp             string
 	Stress         string
-	StandardAttack pqtype.NullRawMessage
-	Features       pqtype.NullRawMessage
+	StandardAttack []byte
+	Features       []byte
 }
