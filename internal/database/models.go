@@ -4,6 +4,10 @@
 
 package database
 
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
 type Adversary struct {
 	ID             int32
 	Slug           string
@@ -20,4 +24,18 @@ type Adversary struct {
 	Stress         string
 	StandardAttack []byte
 	Features       []byte
+}
+
+type Session struct {
+	Token     string
+	UserID    int32
+	CreatedAt pgtype.Timestamp
+	ExpiresAt pgtype.Timestamp
+}
+
+type User struct {
+	ID             int32
+	Username       string
+	CreatedAt      pgtype.Timestamp
+	HashedPassword string
 }

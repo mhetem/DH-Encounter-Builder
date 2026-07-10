@@ -1,0 +1,15 @@
+{{define "title"}}Log In{{end}}
+
+{{define "content"}}
+<h1>Log In</h1>
+
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+
+<form method="post" action="/login">
+  <label>Username <input type="text" name="username" required></label>
+  <label>Password <input type="password" name="password" required></label>
+  <button type="submit">Log In</button>
+</form>
+
+<p><a href="/signup">Need an account? Sign up</a></p>
+{{end}}

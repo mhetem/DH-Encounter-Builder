@@ -8,6 +8,19 @@
   <script src="https://unpkg.com/htmx.org@2.0.3"></script>
 </head>
 <body>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/adversaries">Adversaries</a>
+    {{if .User}}
+      <span>{{.User.Username}}</span>
+      <form method="post" action="/logout" style="display:inline">
+        <button type="submit">Log Out</button>
+      </form>
+    {{else}}
+      <a href="/login">Log In</a>
+      <a href="/signup">Sign Up</a>
+    {{end}}
+  </nav>
   <main>
     {{block "content" .}}{{end}}
   </main>

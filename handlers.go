@@ -8,6 +8,10 @@ import (
 	"github.com/mhetem/DHEncounters/internal/database"
 )
 
+func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
+	s.render(w, r, "home", nil)
+}
+
 func (s *Server) handleAdversaries(w http.ResponseWriter, r *http.Request) {
 
 	tier := 0
@@ -47,13 +51,11 @@ func (s *Server) handleAdversaries(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Header.Get("HX-Request") == "true" {
-		if err := s.tmpl.ExecuteTemplate(w, "adversary-list", data); err != nil {
+		if err := s.pages["adversaries"].ExecuteTemplate(w, "adversary-list", data); err != nil {
 			log.Printf("render fragment: %v", err)
 		}
 		return
 	}
 
-	if err := s.tmpl.ExecuteTemplate(w, "layout", data); err != nil {
-		log.Printf("render page: %v", err)
-	}
+	s.render(w, r, "adversaries", data)
 }

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -19,7 +20,27 @@ var templateFS embed.FS
 
 type Server struct {
 	queries *database.Queries
-	tmpl    *template.Template
+	pages   map[string]*template.Template
+}
+
+var pageFiles = map[string][]string{
+	"home":        {"templates/home.html"},
+	"adversaries": {"templates/adversaries.html", "templates/adversary-list.html", "templates/statblock.html"},
+	"login":       {"templates/login.html"},
+	"signup":      {"templates/signup.html"},
+}
+
+func parsePages() (map[string]*template.Template, error) {
+	pages := make(map[string]*template.Template, len(pageFiles))
+	for name, files := range pageFiles {
+		files = append([]string{"templates/layout.html"}, files...)
+		t, err := template.ParseFS(templateFS, files...)
+		if err != nil {
+			return nil, fmt.Errorf("parse %s: %w", name, err)
+		}
+		pages[name] = t
+	}
+	return pages, nil
 }
 
 func main() {
@@ -35,18 +56,28 @@ func main() {
 	}
 	defer pool.Close()
 
-	tmpl, err := template.ParseFS(templateFS, "templates/*.html")
+	pages, err := parsePages()
 	if err != nil {
 		log.Fatalf("parse templates: %v", err)
 	}
 
 	srv := &Server{
 		queries: database.New(pool),
-		tmpl:    tmpl,
+		pages:   pages,
 	}
 
+	// Throttle account creation and login attempts per IP: allow a short
+	// burst then ~6/min, which stops scripted floods and brute-forcing.
+	authLimiter := newRateLimiter(0.1, 6)
+
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", srv.handleHome)
 	mux.HandleFunc("GET /adversaries", srv.handleAdversaries)
+	mux.HandleFunc("GET /signup", srv.handleSignupPage)
+	mux.HandleFunc("POST /signup", authLimiter.middleware(srv.handleSignup))
+	mux.HandleFunc("GET /login", srv.handleLoginPage)
+	mux.HandleFunc("POST /login", authLimiter.middleware(srv.handleLogin))
+	mux.HandleFunc("POST /logout", srv.handleLogout)
 
 	log.Println("listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))

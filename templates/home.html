@@ -1,0 +1,15 @@
+{{define "title"}}Home{{end}}
+
+{{define "content"}}
+<h1>Daggerheart Encounters</h1>
+
+{{if .User}}
+<p>Welcome back, {{.User.Username}}.</p>
+{{else}}
+<p><a href="/signup">Sign up</a> or <a href="/login">log in</a> to get started.</p>
+{{end}}
+
+<ul>
+  <li><a href="/adversaries">Browse Adversaries</a></li>
+</ul>
+{{end}}
