@@ -4,7 +4,6 @@ type Adversary struct {
 	Name           string `json:"name"`
 	Tier           string `json:"tier"`
 	Type           string `json:"type"`
-	HordeNumber    string `json:"hordeNumber"`
 	Description    string `json:"description"`
 	Motives        string `json:"motives"`
 	Experiences    string `json:"experiences"`

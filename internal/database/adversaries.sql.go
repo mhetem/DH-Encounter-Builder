@@ -62,3 +62,63 @@ func (q *Queries) ShowAllAdversaries(ctx context.Context, arg ShowAllAdversaries
 	}
 	return items, nil
 }
+
+const upsertAdversary = `-- name: UpsertAdversary :exec
+INSERT INTO adversaries (
+  slug, name, tier, type, description, motives, experiences,
+  difficulty, threshold_minor, threshold_major, hp, stress,
+  standard_attack, features
+)
+VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+ON CONFLICT (slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  tier = EXCLUDED.tier,
+  type = EXCLUDED.type,
+  description = EXCLUDED.description,
+  motives = EXCLUDED.motives,
+  experiences = EXCLUDED.experiences,
+  difficulty = EXCLUDED.difficulty,
+  threshold_minor = EXCLUDED.threshold_minor,
+  threshold_major = EXCLUDED.threshold_major,
+  hp = EXCLUDED.hp,
+  stress = EXCLUDED.stress,
+  standard_attack = EXCLUDED.standard_attack,
+  features = EXCLUDED.features
+`
+
+type UpsertAdversaryParams struct {
+	Slug           string
+	Name           string
+	Tier           int32
+	Type           string
+	Description    string
+	Motives        string
+	Experiences    string
+	Difficulty     string
+	ThresholdMinor string
+	ThresholdMajor string
+	Hp             string
+	Stress         string
+	StandardAttack []byte
+	Features       []byte
+}
+
+func (q *Queries) UpsertAdversary(ctx context.Context, arg UpsertAdversaryParams) error {
+	_, err := q.db.Exec(ctx, upsertAdversary,
+		arg.Slug,
+		arg.Name,
+		arg.Tier,
+		arg.Type,
+		arg.Description,
+		arg.Motives,
+		arg.Experiences,
+		arg.Difficulty,
+		arg.ThresholdMinor,
+		arg.ThresholdMajor,
+		arg.Hp,
+		arg.Stress,
+		arg.StandardAttack,
+		arg.Features,
+	)
+	return err
+}
