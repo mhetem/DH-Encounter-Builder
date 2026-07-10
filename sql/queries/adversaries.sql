@@ -30,3 +30,13 @@ ON CONFLICT (slug) DO UPDATE SET
   stress = EXCLUDED.stress,
   standard_attack = EXCLUDED.standard_attack,
   features = EXCLUDED.features;
+
+-- name: GetBySlug :one
+
+SELECT * FROM adversaries
+WHERE slug = $1;
+
+-- name: GetByIDs :many
+
+SELECT * FROM adversaries
+WHERE id = ANY($1::INT[]);

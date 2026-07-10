@@ -1,0 +1,36 @@
+package main
+
+import (
+	"html/template"
+)
+
+type AttackView struct {
+	Modifier   string `json:"modifier"`
+	Name       string `json:"name"`
+	Range      string `json:"range"`
+	Damage     string `json:"damage"`
+	DamageType string `json:"damageType"`
+}
+
+type FeatureView struct {
+	Title       string        `json:"title"`
+	Type        string        `json:"type"`
+	Description template.HTML `json:"description"`
+}
+
+type AdversaryView struct {
+	Slug           string `json:"slug"`
+	Name           string `json:"name"`
+	Tier           int32  `json:"tier"`
+	Type           string `json:"type"`
+	Description    string `json:"description"`
+	Motives        string `json:"motives"`
+	Experiences    string `json:"experiences"`
+	Difficulty     string `json:"difficulty"`
+	ThresholdMinor string `json:"thresholdMinor"`
+	ThresholdMajor string `json:"thresholdMajor"`
+	Hp             string `json:"hp"`
+	Stress         string `json:"stress"`
+	Attack         AttackView
+	Features       []FeatureView
+}

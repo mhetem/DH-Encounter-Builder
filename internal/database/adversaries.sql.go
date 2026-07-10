@@ -9,6 +9,77 @@ import (
 	"context"
 )
 
+const getByIDs = `-- name: GetByIDs :many
+
+SELECT id, slug, name, tier, type, description, motives, experiences, difficulty, threshold_minor, threshold_major, hp, stress, standard_attack, features FROM adversaries
+WHERE id = ANY($1::INT[])
+`
+
+func (q *Queries) GetByIDs(ctx context.Context, dollar_1 []int32) ([]Adversary, error) {
+	rows, err := q.db.Query(ctx, getByIDs, dollar_1)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Adversary
+	for rows.Next() {
+		var i Adversary
+		if err := rows.Scan(
+			&i.ID,
+			&i.Slug,
+			&i.Name,
+			&i.Tier,
+			&i.Type,
+			&i.Description,
+			&i.Motives,
+			&i.Experiences,
+			&i.Difficulty,
+			&i.ThresholdMinor,
+			&i.ThresholdMajor,
+			&i.Hp,
+			&i.Stress,
+			&i.StandardAttack,
+			&i.Features,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getBySlug = `-- name: GetBySlug :one
+
+SELECT id, slug, name, tier, type, description, motives, experiences, difficulty, threshold_minor, threshold_major, hp, stress, standard_attack, features FROM adversaries
+WHERE slug = $1
+`
+
+func (q *Queries) GetBySlug(ctx context.Context, slug string) (Adversary, error) {
+	row := q.db.QueryRow(ctx, getBySlug, slug)
+	var i Adversary
+	err := row.Scan(
+		&i.ID,
+		&i.Slug,
+		&i.Name,
+		&i.Tier,
+		&i.Type,
+		&i.Description,
+		&i.Motives,
+		&i.Experiences,
+		&i.Difficulty,
+		&i.ThresholdMinor,
+		&i.ThresholdMajor,
+		&i.Hp,
+		&i.Stress,
+		&i.StandardAttack,
+		&i.Features,
+	)
+	return i, err
+}
+
 const showAllAdversaries = `-- name: ShowAllAdversaries :many
 SELECT id, slug, name, tier, type, description, motives, experiences, difficulty, threshold_minor, threshold_major, hp, stress, standard_attack, features FROM adversaries
 WHERE (tier = $1 OR $1 = 0) AND (type = $2 OR $2 = 'All')

@@ -1,0 +1,39 @@
+{{define "title"}}Adversaries{{end}}
+
+{{define "content"}}
+<h1>Adversaries</h1>
+
+<form>
+  <select name="tier"
+          hx-get="/adversaries"
+          hx-target="#adversary-list"
+          hx-include="[name='type']">
+    <option value="0">All Tiers</option>
+    <option value="1">Tier 1</option>
+    <option value="2">Tier 2</option>
+    <option value="3">Tier 3</option>
+    <option value="4">Tier 4</option>
+  </select>
+
+  <select name="type"
+          hx-get="/adversaries"
+          hx-target="#adversary-list"
+          hx-include="[name='tier']">
+    <option value="All">All Types</option>
+    <option value="Solo">Solo</option>
+    <option value="Bruiser">Bruiser</option>
+    <option value="Horde">Horde</option>
+    <option value="Leader">Leader</option>
+    <option value="Minion">Minion</option>
+    <option value="Ranged">Ranged</option>
+    <option value="Skulk">Skulk</option>
+    <option value="Social">Social</option>
+    <option value="Standard">Standard</option>
+    <option value="Support">Support</option>
+  </select>
+</form>
+
+<div id="adversary-list">
+  {{template "adversary-list" .}}
+</div>
+{{end}}

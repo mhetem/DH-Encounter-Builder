@@ -2,7 +2,10 @@ package main
 
 import (
 	"context"
+	"embed"
+	"html/template"
 	"log"
+	"net/http"
 	"os"
 
 	"github.com/joho/godotenv"
@@ -10,6 +13,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/mhetem/DHEncounters/internal/database"
 )
+
+//go:embed templates/*.html
+var templateFS embed.FS
+
+type Server struct {
+	queries *database.Queries
+	tmpl    *template.Template
+}
 
 func main() {
 	ctx := context.Background()
@@ -24,15 +35,20 @@ func main() {
 	}
 	defer pool.Close()
 
-	err = pool.Ping(ctx)
+	tmpl, err := template.ParseFS(templateFS, "templates/*.html")
 	if err != nil {
-		log.Fatalf("unable to reach database: %v", err)
+		log.Fatalf("parse templates: %v", err)
 	}
-	log.Println("connected to database")
 
-	// Hand the pool to sqlc — this is your query interface
-	queries := database.New(pool)
+	srv := &Server{
+		queries: database.New(pool),
+		tmpl:    tmpl,
+	}
 
-	// queries now used by all your handlers...
-	_ = queries
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /adversaries", srv.handleAdversaries)
+
+	log.Println("listening on :8080")
+	log.Fatal(http.ListenAndServe(":8080", mux))
+
 }

@@ -1,0 +1,36 @@
+{{define "statblock"}}
+<article class="statblock">
+  <header>
+    <h2>{{.Name}}</h2>
+    <p>Tier {{.Tier}} {{.Type}} &middot; Difficulty {{.Difficulty}}</p>
+    <p><em>{{.Description}}</em></p>
+  </header>
+
+  <dl>
+    <dt>HP</dt><dd>{{.Hp}}</dd>
+    <dt>Stress</dt><dd>{{.Stress}}</dd>
+    <dt>Thresholds</dt><dd>{{.ThresholdMinor}} / {{.ThresholdMajor}}</dd>
+    {{if .Motives}}<dt>Motives</dt><dd>{{.Motives}}</dd>{{end}}
+    {{if .Experiences}}<dt>Experiences</dt><dd>{{.Experiences}}</dd>{{end}}
+  </dl>
+
+  <section class="attack">
+    <h3><dt><strong>Attack</strong></dt></h3>
+    <strong>{{.Attack.Name}}</strong>
+    {{.Attack.Modifier}} &middot; {{.Attack.Range}} &middot;
+    {{.Attack.Damage}} {{.Attack.DamageType}}
+  </section>
+
+  {{if .Features}}
+  <section class="features">
+     <h3><dt><strong>Features</strong></dt></h3>
+    {{range .Features}}
+      <div class="feature">
+        <strong>{{.Title}}</strong> <em>({{.Type}})</em>
+        <p>{{.Description}}</p>  {{/* renders HTML because it's template.HTML */}}
+      </div>
+    {{end}}
+  </section>
+  {{end}}
+</article>
+{{end}}
