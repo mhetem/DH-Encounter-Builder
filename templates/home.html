@@ -11,5 +11,8 @@
 
 <ul>
   <li><a href="/adversaries">Browse Adversaries</a></li>
+  {{if .User}}
+  <li><a href="/custom-adversaries">My Custom Adversaries</a></li>
+  {{end}}
 </ul>
 {{end}}

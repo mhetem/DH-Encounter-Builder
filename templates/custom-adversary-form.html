@@ -1,0 +1,121 @@
+{{define "title"}}{{if .Editing}}Edit Adversary{{else}}New Adversary{{end}}{{end}}
+
+{{define "content"}}
+<h1>{{if .Editing}}Edit{{else}}New{{end}} Custom Adversary</h1>
+
+<form {{if .Editing}}hx-put="{{.Action}}"{{else}}hx-post="{{.Action}}"{{end}} hx-swap="none">
+
+  <fieldset>
+    <legend>Basics</legend>
+
+    <label>Name
+      <input type="text" name="name" value="{{.Adversary.Name}}" required>
+    </label>
+
+    <label>Tier
+      <select name="tier">
+        <option value="1" {{if eq .Adversary.Tier 1}}selected{{end}}>Tier 1</option>
+        <option value="2" {{if eq .Adversary.Tier 2}}selected{{end}}>Tier 2</option>
+        <option value="3" {{if eq .Adversary.Tier 3}}selected{{end}}>Tier 3</option>
+        <option value="4" {{if eq .Adversary.Tier 4}}selected{{end}}>Tier 4</option>
+      </select>
+    </label>
+
+    <label>Type
+      {{$t := .Adversary.Type}}
+      <select name="type">
+        <option value="Bruiser" {{if eq $t "Bruiser"}}selected{{end}}>Bruiser</option>
+        <option value="Horde" {{if eq $t "Horde"}}selected{{end}}>Horde</option>
+        <option value="Leader" {{if eq $t "Leader"}}selected{{end}}>Leader</option>
+        <option value="Minion" {{if eq $t "Minion"}}selected{{end}}>Minion</option>
+        <option value="Ranged" {{if eq $t "Ranged"}}selected{{end}}>Ranged</option>
+        <option value="Skulk" {{if eq $t "Skulk"}}selected{{end}}>Skulk</option>
+        <option value="Social" {{if eq $t "Social"}}selected{{end}}>Social</option>
+        <option value="Solo" {{if eq $t "Solo"}}selected{{end}}>Solo</option>
+        <option value="Standard" {{if eq $t "Standard"}}selected{{end}}>Standard</option>
+        <option value="Support" {{if eq $t "Support"}}selected{{end}}>Support</option>
+      </select>
+    </label>
+
+    <label>Difficulty
+      <input type="text" name="difficulty" value="{{.Adversary.Difficulty}}">
+    </label>
+
+    <label>Description
+      <textarea name="description" rows="3">{{.Adversary.Description}}</textarea>
+    </label>
+
+    <label>Motives
+      <input type="text" name="motives" value="{{.Adversary.Motives}}">
+    </label>
+
+    <label>Experiences
+      <input type="text" name="experiences" value="{{.Adversary.Experiences}}">
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Stats</legend>
+
+    <label>HP <input type="text" name="hp" value="{{.Adversary.Hp}}"></label>
+    <label>Stress <input type="text" name="stress" value="{{.Adversary.Stress}}"></label>
+    <label>Threshold (minor) <input type="text" name="threshold_minor" value="{{.Adversary.ThresholdMinor}}"></label>
+    <label>Threshold (major) <input type="text" name="threshold_major" value="{{.Adversary.ThresholdMajor}}"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Standard Attack</legend>
+
+    <label>Name <input type="text" name="attack_name" value="{{.Adversary.Attack.Name}}"></label>
+    <label>Modifier <input type="text" name="attack_modifier" value="{{.Adversary.Attack.Modifier}}"></label>
+    <label>Range <input type="text" name="attack_range" value="{{.Adversary.Attack.Range}}"></label>
+    <label>Damage <input type="text" name="attack_damage" value="{{.Adversary.Attack.Damage}}"></label>
+    <label>Damage type <input type="text" name="attack_damage_type" value="{{.Adversary.Attack.DamageType}}"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Features</legend>
+    <p>Leave a feature's title blank to skip it.</p>
+
+    <div id="feature-rows">
+      {{/* Existing features first, then one blank row to start; use the
+           button below to add as many more as you need. */}}
+      {{range .Adversary.Features}}
+      <div class="feature-row">
+        <input type="text" name="feature_title" value="{{.Title}}" placeholder="Title">
+        <input type="text" name="feature_type" value="{{.Type}}" placeholder="Type">
+        <textarea name="feature_description" rows="2" placeholder="Description">{{.Description}}</textarea>
+      </div>
+      {{end}}
+
+      <div class="feature-row">
+        <input type="text" name="feature_title" placeholder="Title">
+        <input type="text" name="feature_type" placeholder="Type">
+        <textarea name="feature_description" rows="2" placeholder="Description"></textarea>
+      </div>
+    </div>
+
+    {{/* Cloned by the button below to add another blank row. */}}
+    <template id="feature-row-template">
+      <div class="feature-row">
+        <input type="text" name="feature_title" placeholder="Title">
+        <input type="text" name="feature_type" placeholder="Type">
+        <textarea name="feature_description" rows="2" placeholder="Description"></textarea>
+      </div>
+    </template>
+
+    <button type="button" onclick="addFeatureRow()">+ Add feature</button>
+  </fieldset>
+
+  <button type="submit">{{if .Editing}}Save changes{{else}}Create adversary{{end}}</button>
+  <a href="/custom-adversaries">Cancel</a>
+</form>
+
+<script>
+  function addFeatureRow() {
+    const tpl = document.getElementById("feature-row-template");
+    const rows = document.getElementById("feature-rows");
+    rows.appendChild(tpl.content.cloneNode(true));
+  }
+</script>
+{{end}}

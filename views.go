@@ -19,6 +19,7 @@ type FeatureView struct {
 }
 
 type AdversaryView struct {
+	ID             int32  `json:"id"`
 	Slug           string `json:"slug"`
 	Name           string `json:"name"`
 	Tier           int32  `json:"tier"`

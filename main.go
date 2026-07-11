@@ -24,10 +24,12 @@ type Server struct {
 }
 
 var pageFiles = map[string][]string{
-	"home":        {"templates/home.html"},
-	"adversaries": {"templates/adversaries.html", "templates/adversary-list.html", "templates/statblock.html"},
-	"login":       {"templates/login.html"},
-	"signup":      {"templates/signup.html"},
+	"home":              {"templates/home.html"},
+	"adversaries":       {"templates/adversaries.html", "templates/adversary-list.html", "templates/statblock.html"},
+	"customadversaries": {"templates/custom-adversaries.html", "templates/custom-adversary-list.html", "templates/statblock.html"},
+	"customadversaryform": {"templates/custom-adversary-form.html"},
+	"login":             {"templates/login.html"},
+	"signup":            {"templates/signup.html"},
 }
 
 func parsePages() (map[string]*template.Template, error) {
@@ -71,6 +73,12 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", srv.handleHome)
 	mux.HandleFunc("GET /adversaries", srv.handleAdversaries)
+	mux.HandleFunc("GET /custom-adversaries", srv.requireAuth(srv.handleCustomAdversaries))
+	mux.HandleFunc("GET /custom-adversaries/new", srv.requireAuth(srv.handleNewCustomAdversaryForm))
+	mux.HandleFunc("GET /custom-adversaries/{slug}/edit", srv.requireAuth(srv.handleEditCustomAdversaryForm))
+	mux.HandleFunc("POST /custom-adversaries", srv.requireAuth(srv.handleAddCustomAdversary))
+	mux.HandleFunc("PUT /custom-adversaries/{id}", srv.requireAuth(srv.handleUpdateCustomAdversary))
+	mux.HandleFunc("DELETE /custom-adversaries", srv.requireAuth(srv.handleDeleteCustomAdversary))
 	mux.HandleFunc("GET /signup", srv.requireGuest(srv.handleSignupPage))
 	mux.HandleFunc("POST /signup", authLimiter.middleware(srv.requireGuest(srv.handleSignup)))
 	mux.HandleFunc("GET /login", srv.requireGuest(srv.handleLoginPage))

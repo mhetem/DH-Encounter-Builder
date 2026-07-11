@@ -1,0 +1,17 @@
+{{define "custom-adversary-list"}}
+<div class="adversary-grid">
+  {{range .Adversaries}}
+  <div class="custom-adversary">
+    {{template "statblock" .}}
+    <div class="actions">
+      <a href="/custom-adversaries/{{.Slug}}/edit">Edit</a>
+      <button hx-delete="/custom-adversaries"
+              hx-vals='{"name": "{{.Name}}"}'
+              hx-target="#adversary-list"
+              hx-swap="innerHTML"
+              hx-confirm="Delete {{.Name}}?">Delete</button>
+    </div>
+  </div>
+  {{end}}
+</div>
+{{end}}
