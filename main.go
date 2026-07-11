@@ -66,20 +66,18 @@ func main() {
 		pages:   pages,
 	}
 
-	// Throttle account creation and login attempts per IP: allow a short
-	// burst then ~6/min, which stops scripted floods and brute-forcing.
 	authLimiter := newRateLimiter(0.1, 6)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", srv.handleHome)
 	mux.HandleFunc("GET /adversaries", srv.handleAdversaries)
-	mux.HandleFunc("GET /signup", srv.handleSignupPage)
-	mux.HandleFunc("POST /signup", authLimiter.middleware(srv.handleSignup))
-	mux.HandleFunc("GET /login", srv.handleLoginPage)
-	mux.HandleFunc("POST /login", authLimiter.middleware(srv.handleLogin))
-	mux.HandleFunc("POST /logout", srv.handleLogout)
+	mux.HandleFunc("GET /signup", srv.requireGuest(srv.handleSignupPage))
+	mux.HandleFunc("POST /signup", authLimiter.middleware(srv.requireGuest(srv.handleSignup)))
+	mux.HandleFunc("GET /login", srv.requireGuest(srv.handleLoginPage))
+	mux.HandleFunc("POST /login", authLimiter.middleware(srv.requireGuest(srv.handleLogin)))
+	mux.HandleFunc("POST /logout", srv.requireAuth(srv.handleLogout))
 
 	log.Println("listening on :8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	log.Fatal(http.ListenAndServe(":8080", srv.withUser(mux)))
 
 }

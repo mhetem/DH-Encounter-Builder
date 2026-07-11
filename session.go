@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"time"
@@ -57,7 +58,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, dat
 	if data == nil {
 		data = map[string]any{}
 	}
-	if user, ok := s.currentUser(r); ok {
+	if user, ok := userFromContext(r); ok {
 		data["User"] = user
 	}
 	if err := s.pages[page].ExecuteTemplate(w, "layout", data); err != nil {
@@ -65,7 +66,45 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, dat
 	}
 }
 
-func (s *Server) currentUser(r *http.Request) (database.User, bool) {
+type contextKey string
+
+const userContextKey contextKey = "user"
+
+func (s *Server) withUser(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if user, ok := s.loadUser(r); ok {
+			r = r.WithContext(context.WithValue(r.Context(), userContextKey, user))
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := userFromContext(r); !ok {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		next(w, r)
+	}
+}
+
+func (s *Server) requireGuest(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := userFromContext(r); ok {
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+		next(w, r)
+	}
+}
+
+func userFromContext(r *http.Request) (database.User, bool) {
+	user, ok := r.Context().Value(userContextKey).(database.User)
+	return user, ok
+}
+
+func (s *Server) loadUser(r *http.Request) (database.User, bool) {
 	cookie, err := r.Cookie(sessionCookieName)
 	if err != nil {
 		return database.User{}, false

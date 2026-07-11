@@ -10,8 +10,8 @@ import (
 type rateLimiter struct {
 	mu       sync.Mutex
 	visitors map[string]*visitor
-	rate     float64 // tokens added per second
-	burst    float64 // max tokens (allowed short bursts)
+	rate     float64
+	burst    float64
 }
 
 type visitor struct {

@@ -12,10 +12,6 @@ import (
 )
 
 func (s *Server) handleSignupPage(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.currentUser(r); ok {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
-	}
 	s.render(w, r, "signup", nil)
 }
 
@@ -65,10 +61,6 @@ func (s *Server) renderSignupError(w http.ResponseWriter, r *http.Request, msg s
 }
 
 func (s *Server) handleLoginPage(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.currentUser(r); ok {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
-	}
 	s.render(w, r, "login", nil)
 }
 

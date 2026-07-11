@@ -26,6 +26,36 @@ type Adversary struct {
 	Features       []byte
 }
 
+type CustomAdversary struct {
+	ID             int32
+	Slug           string
+	Name           string
+	Tier           int32
+	Type           string
+	Description    string
+	Motives        string
+	Experiences    string
+	Difficulty     string
+	ThresholdMinor string
+	ThresholdMajor string
+	Hp             string
+	Stress         string
+	StandardAttack []byte
+	Features       []byte
+	UserID         int32
+	CreatedAt      pgtype.Timestamp
+	UpdatedAt      pgtype.Timestamp
+}
+
+type Encounter struct {
+	ID            int32
+	EncounterName string
+	CreatedAt     pgtype.Timestamp
+	UpdatedAt     pgtype.Timestamp
+	Adversaries   []byte
+	UserID        int32
+}
+
 type Session struct {
 	Token     string
 	UserID    int32
