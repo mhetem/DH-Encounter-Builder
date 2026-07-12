@@ -35,3 +35,16 @@ type AdversaryView struct {
 	Attack         AttackView
 	Features       []FeatureView
 }
+
+type EncounterAdversary struct {
+	Count  int    `json:"count"`
+	Source string `json:"source"`
+	AdversaryView
+}
+
+type EncounterView struct {
+	ID          int32
+	Name        string
+	Adversaries []EncounterAdversary
+	TotalCount  int
+}

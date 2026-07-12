@@ -1,0 +1,30 @@
+{{define "title"}}Encounters{{end}}
+
+{{define "content"}}
+<h1>Encounters</h1>
+
+<p><a href="/encounters/new">+ New encounter</a></p>
+
+{{range .Encounters}}
+<details class="encounter">
+  <summary><strong>{{.Name}}</strong> &middot; {{.TotalCount}} adversaries</summary>
+
+  <div class="adversary-grid">
+    {{range .Adversaries}}
+    <details class="adversary">
+      <summary>{{.Count}}&times; <strong>{{.Name}}</strong> <em>({{.Source}})</em></summary>
+      {{template "statblock" .}}
+    </details>
+    {{end}}
+  </div>
+
+  <a href="/encounters/{{.ID}}/edit">Edit</a>
+  <button hx-delete="/encounters/{{.ID}}"
+          hx-target="closest .encounter"
+          hx-swap="outerHTML"
+          hx-confirm="Delete {{.Name}}?">Delete</button>
+</details>
+{{else}}
+<p>No encounters yet. <a href="/encounters/new">Build your first one</a>.</p>
+{{end}}
+{{end}}

@@ -54,6 +54,17 @@ type Encounter struct {
 	UpdatedAt     pgtype.Timestamp
 	Adversaries   []byte
 	UserID        int32
+	PartyID       pgtype.Int4
+}
+
+type Party struct {
+	ID        int32
+	UserID    int32
+	Name      string
+	Size      int32
+	Tier      int32
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
 }
 
 type Session struct {

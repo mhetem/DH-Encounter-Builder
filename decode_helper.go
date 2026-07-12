@@ -37,6 +37,19 @@ func toAdversaryView(a database.Adversary) (AdversaryView, error) {
 	return v, nil
 }
 
+func toEncounterView(e database.Encounter) (EncounterView, error) {
+	v := EncounterView{ID: e.ID, Name: e.EncounterName}
+	if len(e.Adversaries) > 0 {
+		if err := json.Unmarshal(e.Adversaries, &v.Adversaries); err != nil {
+			return v, fmt.Errorf("decode encounter %d: %w", e.ID, err)
+		}
+	}
+	for _, a := range v.Adversaries {
+		v.TotalCount += a.Count
+	}
+	return v, nil
+}
+
 func toCustomAdversaryView(a database.CustomAdversary) (AdversaryView, error) {
 	v := AdversaryView{
 		ID:             a.ID,

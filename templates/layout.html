@@ -12,6 +12,9 @@
     <a href="/">Home</a>
     <a href="/adversaries">Adversaries</a>
     {{if .User}}
+      <a href="/custom-adversaries">Custom Adversaries</a>
+      <a href="/parties">Parties</a>
+      <a href="/encounters">Encounters</a>
       <span>{{.User.Username}}</span>
       <form method="post" action="/logout" style="display:inline">
         <button type="submit">Log Out</button>

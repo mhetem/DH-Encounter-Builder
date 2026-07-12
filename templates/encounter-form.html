@@ -1,0 +1,130 @@
+{{define "title"}}{{if .Editing}}Edit Encounter{{else}}New Encounter{{end}}{{end}}
+
+{{define "content"}}
+<h1>{{if .Editing}}Edit{{else}}New{{end}} Encounter</h1>
+
+{{/* The form itself recomputes the budget: as an ancestor of every control,
+     it receives their change/input events by normal bubbling (no `from:`),
+     which is why the budget updates live. Create/update lives on the button. */}}
+<form id="encounter-form"
+      hx-post="/encounters/budget"
+      hx-trigger="change, input changed delay:300ms"
+      hx-target="#budget"
+      hx-swap="innerHTML">
+
+  <label>Encounter name
+    <input type="text" name="encounter_name" value="{{.Name}}" placeholder="Untitled encounter">
+  </label>
+
+  <label>Party
+    <select name="party_id">
+      <option value="0">— Select a party —</option>
+      {{range .Parties}}
+      <option value="{{.ID}}" {{if eq $.SelectedPartyID .ID}}selected{{end}}>{{.Name}} ({{.Size}} players, Tier {{.Tier}})</option>
+      {{end}}
+    </select>
+  </label>
+  {{if not .Parties}}
+  <p>You have no parties yet. <a href="/parties/new">Create one</a> to calculate a budget.</p>
+  {{end}}
+
+  <label>Difficulty
+    <select name="difficulty">
+      <option value="easy" {{if eq .Difficulty "easy"}}selected{{end}}>Easy (-1)</option>
+      <option value="standard" {{if eq .Difficulty "standard"}}selected{{end}}>Standard</option>
+      <option value="hard" {{if eq .Difficulty "hard"}}selected{{end}}>Hard (+2)</option>
+    </select>
+  </label>
+
+  {{/* Computes once on load (shows the meter immediately when editing an
+       encounter that already has a party); the form drives updates after. */}}
+  <div id="budget"
+       hx-post="/encounters/budget"
+       hx-trigger="load"
+       hx-include="#encounter-form"
+       hx-target="#budget">
+    {{template "budget" .Budget}}
+  </div>
+
+  <div class="form-actions">
+    <button type="button"
+            {{if .Editing}}hx-put="{{.Action}}"{{else}}hx-post="{{.Action}}"{{end}}
+            hx-include="#encounter-form"
+            hx-swap="none">
+      {{if .Editing}}Save changes{{else}}Create encounter{{end}}
+    </button>
+    <a href="/encounters">Cancel</a>
+  </div>
+
+  <div class="pick-filter">
+    <label>Tier
+      <select id="filter-tier" onchange="filterPicks()">
+        <option value="0">All Tiers</option>
+        <option value="1">Tier 1</option>
+        <option value="2">Tier 2</option>
+        <option value="3">Tier 3</option>
+        <option value="4">Tier 4</option>
+      </select>
+    </label>
+    <label>Type
+      <select id="filter-type" onchange="filterPicks()">
+        <option value="All">All Types</option>
+        <option value="Bruiser">Bruiser</option>
+        <option value="Horde">Horde</option>
+        <option value="Leader">Leader</option>
+        <option value="Minion">Minion</option>
+        <option value="Ranged">Ranged</option>
+        <option value="Skulk">Skulk</option>
+        <option value="Social">Social</option>
+        <option value="Solo">Solo</option>
+        <option value="Standard">Standard</option>
+        <option value="Support">Support</option>
+      </select>
+    </label>
+  </div>
+
+  <h2>Official adversaries</h2>
+  <div class="pick-grid">
+    {{range .Official}}
+    <div class="pick" data-tier="{{.Tier}}" data-type="{{.Type}}">
+      <details>
+        <summary><strong>{{.Name}}</strong> &middot; Tier {{.Tier}} {{.Type}}</summary>
+        {{template "statblock" .}}
+      </details>
+      <label>Qty
+        <input type="number" name="qty_official_{{.ID}}" value="{{index $.OfficialCounts .ID}}" min="0">
+      </label>
+    </div>
+    {{end}}
+  </div>
+
+  <h2>My custom adversaries</h2>
+  <div class="pick-grid">
+    {{range .Custom}}
+    <div class="pick" data-tier="{{.Tier}}" data-type="{{.Type}}">
+      <details>
+        <summary><strong>{{.Name}}</strong> &middot; Tier {{.Tier}} {{.Type}}</summary>
+        {{template "statblock" .}}
+      </details>
+      <label>Qty
+        <input type="number" name="qty_custom_{{.ID}}" value="{{index $.CustomCounts .ID}}" min="0">
+      </label>
+    </div>
+    {{else}}
+    <p>You have no custom adversaries yet. <a href="/custom-adversaries/new">Create one</a>.</p>
+    {{end}}
+  </div>
+</form>
+
+<script>
+  function filterPicks() {
+    const tier = document.getElementById("filter-tier").value;
+    const type = document.getElementById("filter-type").value;
+    document.querySelectorAll(".pick").forEach(function (el) {
+      const okTier = tier === "0" || el.dataset.tier === tier;
+      const okType = type === "All" || el.dataset.type === type;
+      el.style.display = okTier && okType ? "" : "none";
+    });
+  }
+</script>
+{{end}}

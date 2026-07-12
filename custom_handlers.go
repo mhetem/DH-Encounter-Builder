@@ -330,7 +330,6 @@ func (s *Server) handleDeleteCustomAdversary(w http.ResponseWriter, r *http.Requ
 	}
 }
 
-// handleNewCustomAdversaryForm renders the blank create form.
 func (s *Server) handleNewCustomAdversaryForm(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "customadversaryform", map[string]any{
 		"Adversary": AdversaryView{},
@@ -339,8 +338,6 @@ func (s *Server) handleNewCustomAdversaryForm(w http.ResponseWriter, r *http.Req
 	})
 }
 
-// handleEditCustomAdversaryForm loads one of the user's adversaries by slug and
-// renders the form pre-filled, pointing its submit at the update route by id.
 func (s *Server) handleEditCustomAdversaryForm(w http.ResponseWriter, r *http.Request) {
 	user, ok := userFromContext(r)
 	if !ok {

@@ -28,6 +28,10 @@ var pageFiles = map[string][]string{
 	"adversaries":       {"templates/adversaries.html", "templates/adversary-list.html", "templates/statblock.html"},
 	"customadversaries": {"templates/custom-adversaries.html", "templates/custom-adversary-list.html", "templates/statblock.html"},
 	"customadversaryform": {"templates/custom-adversary-form.html"},
+	"encounters":          {"templates/encounters.html", "templates/statblock.html"},
+	"encounterform":       {"templates/encounter-form.html", "templates/encounter-budget.html", "templates/statblock.html"},
+	"parties":             {"templates/parties.html"},
+	"partyform":           {"templates/party-form.html"},
 	"login":             {"templates/login.html"},
 	"signup":            {"templates/signup.html"},
 }
@@ -79,6 +83,19 @@ func main() {
 	mux.HandleFunc("POST /custom-adversaries", srv.requireAuth(srv.handleAddCustomAdversary))
 	mux.HandleFunc("PUT /custom-adversaries/{id}", srv.requireAuth(srv.handleUpdateCustomAdversary))
 	mux.HandleFunc("DELETE /custom-adversaries", srv.requireAuth(srv.handleDeleteCustomAdversary))
+	mux.HandleFunc("GET /encounters", srv.requireAuth(srv.handleEncounters))
+	mux.HandleFunc("GET /encounters/new", srv.requireAuth(srv.handleNewEncounterForm))
+	mux.HandleFunc("GET /encounters/{id}/edit", srv.requireAuth(srv.handleEditEncounterForm))
+	mux.HandleFunc("POST /encounters", srv.requireAuth(srv.handleCreateEncounter))
+	mux.HandleFunc("POST /encounters/budget", srv.requireAuth(srv.handleEncounterBudget))
+	mux.HandleFunc("PUT /encounters/{id}", srv.requireAuth(srv.handleUpdateEncounter))
+	mux.HandleFunc("DELETE /encounters/{id}", srv.requireAuth(srv.handleDeleteEncounter))
+	mux.HandleFunc("GET /parties", srv.requireAuth(srv.handleParties))
+	mux.HandleFunc("GET /parties/new", srv.requireAuth(srv.handleNewPartyForm))
+	mux.HandleFunc("GET /parties/{id}/edit", srv.requireAuth(srv.handleEditPartyForm))
+	mux.HandleFunc("POST /parties", srv.requireAuth(srv.handleCreateParty))
+	mux.HandleFunc("PUT /parties/{id}", srv.requireAuth(srv.handleUpdateParty))
+	mux.HandleFunc("DELETE /parties/{id}", srv.requireAuth(srv.handleDeleteParty))
 	mux.HandleFunc("GET /signup", srv.requireGuest(srv.handleSignupPage))
 	mux.HandleFunc("POST /signup", authLimiter.middleware(srv.requireGuest(srv.handleSignup)))
 	mux.HandleFunc("GET /login", srv.requireGuest(srv.handleLoginPage))

@@ -2,7 +2,10 @@
 <div class="adversary-grid">
   {{range .Adversaries}}
   <div class="custom-adversary">
-    {{template "statblock" .}}
+    <details>
+      <summary><strong>{{.Name}}</strong> &middot; Tier {{.Tier}} {{.Type}}</summary>
+      {{template "statblock" .}}
+    </details>
     <div class="actions">
       <a href="/custom-adversaries/{{.Slug}}/edit">Edit</a>
       <button hx-delete="/custom-adversaries"

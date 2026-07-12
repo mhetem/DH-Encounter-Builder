@@ -1,0 +1,28 @@
+{{define "title"}}{{if .Editing}}Edit Party{{else}}New Party{{end}}{{end}}
+
+{{define "content"}}
+<h1>{{if .Editing}}Edit{{else}}New{{end}} Party</h1>
+
+<form {{if .Editing}}hx-put="{{.Action}}"{{else}}hx-post="{{.Action}}"{{end}} hx-swap="none">
+  <label>Name
+    <input type="text" name="name" value="{{.Party.Name}}" required>
+  </label>
+
+  <label>Number of players
+    <input type="number" name="size" min="1" required
+           value="{{if gt .Party.Size 0}}{{.Party.Size}}{{end}}">
+  </label>
+
+  <label>Tier
+    <select name="tier">
+      <option value="1" {{if eq .Party.Tier 1}}selected{{end}}>Tier 1</option>
+      <option value="2" {{if eq .Party.Tier 2}}selected{{end}}>Tier 2</option>
+      <option value="3" {{if eq .Party.Tier 3}}selected{{end}}>Tier 3</option>
+      <option value="4" {{if eq .Party.Tier 4}}selected{{end}}>Tier 4</option>
+    </select>
+  </label>
+
+  <button type="submit">{{if .Editing}}Save changes{{else}}Create party{{end}}</button>
+  <a href="/parties">Cancel</a>
+</form>
+{{end}}

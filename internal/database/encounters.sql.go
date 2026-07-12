@@ -7,25 +7,31 @@ package database
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createEncounter = `-- name: CreateEncounter :one
 
-INSERT INTO encounters (
-    encounter_name, adversaries, user_id
-)
-VALUES ($1, $2, $3)
-RETURNING id, encounter_name, created_at, updated_at, adversaries, user_id
+INSERT INTO encounters (encounter_name, adversaries, user_id, party_id)
+VALUES ($1,$2,$3,$4) 
+RETURNING id, encounter_name, created_at, updated_at, adversaries, user_id, party_id
 `
 
 type CreateEncounterParams struct {
 	EncounterName string
 	Adversaries   []byte
 	UserID        int32
+	PartyID       pgtype.Int4
 }
 
 func (q *Queries) CreateEncounter(ctx context.Context, arg CreateEncounterParams) (Encounter, error) {
-	row := q.db.QueryRow(ctx, createEncounter, arg.EncounterName, arg.Adversaries, arg.UserID)
+	row := q.db.QueryRow(ctx, createEncounter,
+		arg.EncounterName,
+		arg.Adversaries,
+		arg.UserID,
+		arg.PartyID,
+	)
 	var i Encounter
 	err := row.Scan(
 		&i.ID,
@@ -34,6 +40,7 @@ func (q *Queries) CreateEncounter(ctx context.Context, arg CreateEncounterParams
 		&i.UpdatedAt,
 		&i.Adversaries,
 		&i.UserID,
+		&i.PartyID,
 	)
 	return i, err
 }
@@ -55,7 +62,7 @@ func (q *Queries) DeleteEncounter(ctx context.Context, arg DeleteEncounterParams
 }
 
 const getEncounter = `-- name: GetEncounter :one
-SELECT id, encounter_name, created_at, updated_at, adversaries, user_id FROM encounters
+SELECT id, encounter_name, created_at, updated_at, adversaries, user_id, party_id FROM encounters
 WHERE id = $1 AND user_id = $2
 `
 
@@ -74,12 +81,13 @@ func (q *Queries) GetEncounter(ctx context.Context, arg GetEncounterParams) (Enc
 		&i.UpdatedAt,
 		&i.Adversaries,
 		&i.UserID,
+		&i.PartyID,
 	)
 	return i, err
 }
 
 const showAllEncounters = `-- name: ShowAllEncounters :many
-SELECT id, encounter_name, created_at, updated_at, adversaries, user_id FROM encounters
+SELECT id, encounter_name, created_at, updated_at, adversaries, user_id, party_id FROM encounters
 WHERE user_id = $1
 ORDER BY updated_at DESC
 `
@@ -100,6 +108,7 @@ func (q *Queries) ShowAllEncounters(ctx context.Context, userID int32) ([]Encoun
 			&i.UpdatedAt,
 			&i.Adversaries,
 			&i.UserID,
+			&i.PartyID,
 		); err != nil {
 			return nil, err
 		}
@@ -112,13 +121,13 @@ func (q *Queries) ShowAllEncounters(ctx context.Context, userID int32) ([]Encoun
 }
 
 const updateEncounter = `-- name: UpdateEncounter :one
-
-UPDATE encounters SET
-  encounter_name = $3,
-  adversaries = $4,
-  updated_at = NOW()
-WHERE id = $1 AND user_id = $2
-RETURNING id, encounter_name, created_at, updated_at, adversaries, user_id
+UPDATE encounters 
+SET encounter_name=$3, 
+adversaries=$4, 
+party_id=$5, 
+updated_at=NOW()
+WHERE id = $1 AND user_id = $2 
+RETURNING id, encounter_name, created_at, updated_at, adversaries, user_id, party_id
 `
 
 type UpdateEncounterParams struct {
@@ -126,6 +135,7 @@ type UpdateEncounterParams struct {
 	UserID        int32
 	EncounterName string
 	Adversaries   []byte
+	PartyID       pgtype.Int4
 }
 
 func (q *Queries) UpdateEncounter(ctx context.Context, arg UpdateEncounterParams) (Encounter, error) {
@@ -134,6 +144,7 @@ func (q *Queries) UpdateEncounter(ctx context.Context, arg UpdateEncounterParams
 		arg.UserID,
 		arg.EncounterName,
 		arg.Adversaries,
+		arg.PartyID,
 	)
 	var i Encounter
 	err := row.Scan(
@@ -143,6 +154,7 @@ func (q *Queries) UpdateEncounter(ctx context.Context, arg UpdateEncounterParams
 		&i.UpdatedAt,
 		&i.Adversaries,
 		&i.UserID,
+		&i.PartyID,
 	)
 	return i, err
 }

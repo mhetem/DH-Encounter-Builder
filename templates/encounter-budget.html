@@ -1,0 +1,21 @@
+{{define "budget"}}
+{{if lt .PartySize 1}}
+<p class="budget-summary">Select a party to calculate the encounter budget.</p>
+{{else}}
+<div class="budget-summary {{if .Over}}over-budget{{end}}">
+  {{if gt .Budget 0}}
+  <progress class="budget-meter" value="{{.Spent}}" max="{{.Budget}}">{{.Spent}} / {{.Budget}}</progress>
+  {{end}}
+  <p>
+    Party of {{.PartySize}} &middot;
+    <strong>{{.Spent}}</strong> / {{.Budget}} Battle Points spent &middot;
+    {{.Remaining}} remaining{{if .Over}} &mdash; over budget!{{end}}
+  </p>
+</div>
+{{if .Adjustments}}
+<ul class="budget-adjustments">
+  {{range .Adjustments}}<li>{{.}}</li>{{end}}
+</ul>
+{{end}}
+{{end}}
+{{end}}

@@ -1,7 +1,10 @@
 {{define "adversary-list"}}
 <div class="adversary-grid">
   {{range .Adversaries}}
+  <details class="adversary">
+    <summary><strong>{{.Name}}</strong> &middot; Tier {{.Tier}} {{.Type}}</summary>
     {{template "statblock" .}}
+  </details>
   {{end}}
 </div>
 {{end}}

@@ -1,0 +1,20 @@
+{{define "title"}}Parties{{end}}
+
+{{define "content"}}
+<h1>Parties</h1>
+
+<p><a href="/parties/new">+ New party</a></p>
+
+{{range .Parties}}
+<div class="party">
+  <strong>{{.Name}}</strong> &middot; {{.Size}} players &middot; Tier {{.Tier}}
+  <a href="/parties/{{.ID}}/edit">Edit</a>
+  <button hx-delete="/parties/{{.ID}}"
+          hx-target="closest .party"
+          hx-swap="outerHTML"
+          hx-confirm="Delete {{.Name}}?">Delete</button>
+</div>
+{{else}}
+<p>No parties yet. <a href="/parties/new">Create your first party</a>.</p>
+{{end}}
+{{end}}
