@@ -90,8 +90,8 @@ const (
 	gapCounters = 2.5
 
 	hpPerRow, stressPerRow = 10, 6
-	// Max circles per row (count > 1) that still fit within each column.
-	hpColMax, stressColMax = 18, 16
+	// Vertical gap between per-copy labelled counter rows (count > 1).
+	counterRowGap = 5.0
 )
 
 // Palette.
@@ -279,12 +279,30 @@ func measureCard(pdf *gofpdf.Fpdf, a AdversaryView, count int) float64 {
 }
 
 // nlines returns how many lines txt wraps to at width w with the current font.
+// gofpdf's SplitText indexes a 256-entry width table by rune, so any character
+// above Latin-1 (em dash, smart quotes, ...) would panic; asciiApprox maps such
+// runes to a single placeholder so measurement stays safe and close enough.
 func nlines(pdf *gofpdf.Fpdf, txt string, w float64) float64 {
-	n := len(pdf.SplitText(txt, w))
+	n := len(pdf.SplitText(asciiApprox(txt), w))
 	if n == 0 {
 		n = 1
 	}
 	return float64(n)
+}
+
+// asciiApprox replaces every non-printable-ASCII rune with a single 'x' so the
+// string is safe to pass to SplitText while preserving an approximate length.
+func asciiApprox(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	for _, r := range s {
+		if r >= 0x20 && r < 0x7f {
+			b.WriteByte(byte(r))
+		} else {
+			b.WriteByte('x')
+		}
+	}
+	return b.String()
 }
 
 func statRow1(a AdversaryView) string {
@@ -299,58 +317,68 @@ func statRow2(a AdversaryView) string {
 }
 
 // drawCounters renders the HP and Stress trackers as rows of empty circles.
+// For count > 1 each identical adversary gets its own labelled row so all
+// copies can be tracked in the one stat block.
 func drawCounters(pdf *gofpdf.Fpdf, tr func(string) string, hp, stress string, count int) {
 	y0 := pdf.GetY()
-	hpTotal, hpPer := counterLayout(hp, count, hpPerRow, hpColMax)
-	stTotal, stPer := counterLayout(stress, count, stressPerRow, stressColMax)
-	counterColumn(pdf, tr, "HP", hp, hpTotal, hpPer, contentX, y0)
-	counterColumn(pdf, tr, "Stress", stress, stTotal, stPer, contentX+95, y0)
+	counterColumn(pdf, tr, "HP", hp, count, contentX, y0, hpPerRow)
+	counterColumn(pdf, tr, "Stress", stress, count, contentX+95, y0, stressPerRow)
 	pdf.SetXY(contentX, y0+countersHeight(hp, stress, count))
 }
 
-// counterLayout returns how many circles to draw for a tracker and how many to
-// place per row. When count > 1 the pools of every identical adversary are
-// tracked together (value × count circles) with one copy per row so each can be
-// tracked individually; otherwise the value wraps at the default per row.
-func counterLayout(raw string, count, defPerRow, colMax int) (total, perRow int) {
-	n := atoiSafe(raw)
-	if n <= 0 {
-		return 0, defPerRow
-	}
-	if count > 1 {
-		return n * count, min(n, colMax)
-	}
-	return n, defPerRow
-}
-
-// counterColumn draws a label plus total empty circles wrapping at perRow. When
-// the value isn't numeric it falls back to printing the raw value as text.
-func counterColumn(pdf *gofpdf.Fpdf, tr func(string) string, label, raw string, total, perRow int, x, y float64) {
+// counterColumn draws a tracker column. For a single adversary the label sits
+// above a wrapping row of circles; for count > 1 the label is repeated before
+// each copy's row of circles.
+func counterColumn(pdf *gofpdf.Fpdf, tr func(string) string, label, raw string, count int, x, y float64, defPerRow int) {
 	setText(pdf, ink)
 	pdf.SetFont("Arial", "", fsBody)
-	pdf.SetXY(x, y)
-	pdf.CellFormat(pdf.GetStringWidth(label)+3, 5, tr(label), "", 0, "L", false, 0, "")
+	labelW := pdf.GetStringWidth(label) + 2.5
 
-	if total <= 0 {
+	n := atoiSafe(raw)
+	if n <= 0 {
+		txt := label
 		if v := strings.TrimSpace(raw); v != "" {
-			pdf.CellFormat(40, 5, tr(v), "", 0, "L", false, 0, "")
+			txt = label + " " + v
+		}
+		pdf.SetXY(x, y)
+		pdf.CellFormat(80, 5, tr(txt), "", 0, "L", false, 0, "")
+		return
+	}
+
+	setDraw(pdf, ink)
+	pdf.SetLineWidth(0.3)
+	const r, gapX = 1.6, 4.4
+
+	if count <= 1 {
+		pdf.SetXY(x, y)
+		pdf.CellFormat(labelW, 5, tr(label), "", 0, "L", false, 0, "")
+		for i := range n {
+			cx := x + float64(i%defPerRow)*gapX + r
+			cy := y + 6.5 + float64(i/defPerRow)*4.6
+			pdf.Circle(cx, cy, r, "D")
 		}
 		return
 	}
-	setDraw(pdf, ink)
-	pdf.SetLineWidth(0.3)
-	const r, gapX, gapY = 1.6, 4.4, 4.6
-	for i := range total {
-		cx := x + float64(i%perRow)*gapX + r
-		cy := y + 6.5 + float64(i/perRow)*gapY
-		pdf.Circle(cx, cy, r, "D")
+
+	for g := range count {
+		gy := y + float64(g)*counterRowGap
+		pdf.SetXY(x, gy)
+		pdf.CellFormat(labelW, 4.5, tr(label), "", 0, "L", false, 0, "")
+		for j := range n {
+			cx := x + labelW + float64(j)*gapX + r
+			cy := gy + 2.2
+			pdf.Circle(cx, cy, r, "D")
+		}
 	}
 }
 
 // countersHeight is the vertical space the HP/Stress trackers occupy.
 func countersHeight(hp, stress string, count int) float64 {
-	rows := counterRows(hp, count, hpPerRow, hpColMax)
-	if r := counterRows(stress, count, stressPerRow, stressColMax); r > rows {
+	if count > 1 {
+		return float64(count)*counterRowGap + 2.0
+	}
+	rows := counterRows(hp, hpPerRow)
+	if r := counterRows(stress, stressPerRow); r > rows {
 		rows = r
 	}
 	if rows < 1 {
@@ -359,12 +387,12 @@ func countersHeight(hp, stress string, count int) float64 {
 	return 6.5 + float64(rows)*4.6
 }
 
-func counterRows(raw string, count, defPerRow, colMax int) int {
-	total, perRow := counterLayout(raw, count, defPerRow, colMax)
-	if total <= 0 {
+func counterRows(raw string, perRow int) int {
+	n := atoiSafe(raw)
+	if n <= 0 {
 		return 1
 	}
-	return (total + perRow - 1) / perRow
+	return (n + perRow - 1) / perRow
 }
 
 // htmlWrite renders an inline-HTML string (b/i/u/br) at font size, wrapping at
