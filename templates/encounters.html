@@ -3,7 +3,10 @@
 {{define "content"}}
 <h1>Encounters</h1>
 
-<p><a href="/encounters/new">+ New encounter</a></p>
+<p>
+  <a href="/encounters/new">+ New encounter</a>
+  {{if .Encounters}}&middot; <a href="/encounters/export">Export all (PDF)</a>{{end}}
+</p>
 
 {{range .Encounters}}
 <details class="encounter">
@@ -19,6 +22,7 @@
   </div>
 
   <a href="/encounters/{{.ID}}/edit">Edit</a>
+  <a href="/encounters/{{.ID}}/export">Export (PDF)</a>
   <button hx-delete="/encounters/{{.ID}}"
           hx-target="closest .encounter"
           hx-swap="outerHTML"

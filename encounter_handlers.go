@@ -231,9 +231,6 @@ func encounterName(r *http.Request) string {
 	return "Untitled encounter"
 }
 
-// partyFromForm resolves the selected party_id, scoped to the user, so a
-// foreign or missing party id resolves to (zero, false) rather than leaking or
-// erroring.
 func (s *Server) partyFromForm(r *http.Request, user database.User) (database.Party, bool) {
 	partyID, _ := strconv.Atoi(r.FormValue("party_id"))
 	if partyID < 1 {
@@ -262,7 +259,6 @@ func (s *Server) handleEncounterBudget(w http.ResponseWriter, r *http.Request) {
 
 	party, ok := s.partyFromForm(r, user)
 	if !ok {
-		// No party selected (or not the user's): prompt to pick one.
 		if err := s.pages["encounterform"].ExecuteTemplate(w, "budget", BudgetSummary{}); err != nil {
 			log.Printf("render budget: %v", err)
 		}
@@ -417,6 +413,106 @@ func (s *Server) handleDeleteEncounter(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusOK)
+}
+
+func (s *Server) handleExportEncounters(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r)
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	rows, err := s.queries.ShowAllEncounters(r.Context(), user.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	views := make([]EncounterView, 0, len(rows))
+	for _, e := range rows {
+		v, err := toEncounterView(e)
+		if err != nil {
+			log.Printf("encounter view: %v", err)
+			continue
+		}
+		views = append(views, v)
+	}
+	if len(views) == 0 {
+		http.Error(w, "no encounters to export", http.StatusNotFound)
+		return
+	}
+
+	writeEncounterPDF(w, "encounters.pdf", views)
+}
+
+func (s *Server) handleExportEncounter(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r)
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+
+	e, err := s.queries.GetEncounter(r.Context(), database.GetEncounterParams{
+		ID:     int32(id),
+		UserID: user.ID,
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			http.Error(w, "encounter not found", http.StatusNotFound)
+			return
+		}
+		log.Printf("get encounter: %v", err)
+		http.Error(w, "could not load encounter", http.StatusInternalServerError)
+		return
+	}
+
+	view, err := toEncounterView(e)
+	if err != nil {
+		log.Printf("encounter view: %v", err)
+		http.Error(w, "could not load encounter", http.StatusInternalServerError)
+		return
+	}
+
+	writeEncounterPDF(w, filename(view.Name)+".pdf", []EncounterView{view})
+}
+
+func writeEncounterPDF(w http.ResponseWriter, name string, views []EncounterView) {
+	pdf, err := encounterPDF(views)
+	if err != nil {
+		log.Printf("export pdf: %v", err)
+		http.Error(w, "could not generate PDF", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename=%q`, name))
+	w.Header().Set("Content-Length", strconv.Itoa(len(pdf)))
+	if _, err := w.Write(pdf); err != nil {
+		log.Printf("write pdf: %v", err)
+	}
+}
+
+func filename(name string) string {
+	name = strings.ToLower(strings.TrimSpace(name))
+	var b strings.Builder
+	for _, r := range name {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r == ' ' || r == '-' || r == '_':
+			b.WriteByte('-')
+		}
+	}
+	stem := strings.Trim(b.String(), "-")
+	if stem == "" {
+		return "encounter"
+	}
+	return stem
 }
 
 func parseEncounterPicks(r *http.Request) (official, custom map[int32]int) {

@@ -186,6 +186,5 @@ func (s *Server) handleDeleteParty(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Empty 200: the delete button swaps the party card out via outerHTML.
 	w.WriteHeader(http.StatusOK)
 }
