@@ -1,0 +1,733 @@
+/* ==========================================================================
+   Daggerheart Encounters — stylesheet
+   A dark, arcane theme for a table-side GM tool. Warm gold accents on a
+   deep ink background, with statblocks styled as parchment-lite cards.
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --ink-900: #14121c;   /* page background */
+  --ink-800: #1c1a28;   /* raised surfaces */
+  --ink-700: #262336;   /* cards */
+  --ink-600: #322e45;   /* borders / hover */
+  --ink-500: #453f5e;
+
+  --text:      #ece9f4;
+  --text-soft: #b7b1cc;
+  --text-dim:  #857e9e;
+
+  --gold:      #e0b25a;  /* primary accent */
+  --gold-soft: #f0cf8f;
+  --crimson:   #c8524f;  /* danger / over-budget */
+  --crimson-soft: #e0817f;
+  --emerald:   #63b18a;  /* success / under-budget */
+
+  --radius:   10px;
+  --radius-sm: 6px;
+  --shadow:   0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --ring:     0 0 0 3px rgba(224, 178, 90, 0.35);
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-display: "Alfa Slab One", "Iowan Old Style", Georgia, serif;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--ink-900);
+  background-image:
+    radial-gradient(1200px 600px at 50% -200px, rgba(224, 178, 90, 0.06), transparent),
+    radial-gradient(900px 500px at 100% 0, rgba(120, 90, 200, 0.07), transparent);
+  background-attachment: fixed;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400; /* Alfa Slab One ships a single heavy weight */
+  font-size: 2.4rem;
+  margin: 0 0 1.25rem;
+  letter-spacing: 0.005em;
+  line-height: 1.1;
+  color: var(--gold-soft);
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin: 2rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--ink-600);
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.4rem;
+  color: var(--gold-soft);
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--gold);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--gold-soft);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Navigation
+   -------------------------------------------------------------------------- */
+
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0.85rem 1.5rem;
+  background: rgba(20, 18, 28, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ink-600);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+nav a {
+  font-weight: 500;
+  color: var(--text-soft);
+  padding: 0.2rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+nav a:hover {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom-color: var(--gold);
+}
+
+nav > span {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+nav > span + form {
+  margin-left: 0;
+}
+
+nav form button {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* Home page intro list */
+main > ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 420px;
+}
+
+main > ul li a {
+  display: block;
+  padding: 0.75rem 1rem;
+  background: var(--ink-700);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 500;
+}
+
+main > ul li a:hover {
+  border-color: var(--gold);
+  text-decoration: none;
+  background: var(--ink-600);
+}
+
+/* --------------------------------------------------------------------------
+   Forms & controls
+   -------------------------------------------------------------------------- */
+
+label {
+  display: block;
+  margin-bottom: 1rem;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--ink-800);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 3rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: var(--ring);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-dim);
+}
+
+select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 2px),
+    calc(100% - 13px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2.2rem;
+  cursor: pointer;
+}
+
+fieldset {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 1.25rem 0.5rem;
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius);
+  background: var(--ink-800);
+}
+
+legend {
+  padding: 0 0.5rem;
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  color: var(--gold-soft);
+}
+
+/* Stand-alone forms (login, signup, party form) get a card treatment */
+main > form:not([hx-get]) {
+  max-width: 560px;
+}
+
+/* Filter bars (adversary tier/type selects) sit inline */
+main > form:has(> select[hx-get]),
+.pick-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+main > form:has(> select[hx-get]) select {
+  margin-top: 0;
+  width: auto;
+  min-width: 160px;
+}
+
+.pick-filter label {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink-900);
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+}
+
+button:hover,
+.button:hover {
+  filter: brightness(1.08);
+  text-decoration: none;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* Destructive buttons (delete) — detected by htmx delete verb */
+button[hx-delete] {
+  color: var(--crimson-soft);
+  background: transparent;
+  border-color: var(--ink-500);
+}
+
+button[hx-delete]:hover {
+  color: #fff;
+  background: var(--crimson);
+  border-color: var(--crimson);
+  filter: none;
+}
+
+/* Ghost buttons — the "+ Add feature" style utility button inside forms */
+fieldset > button[type="button"] {
+  color: var(--text-soft);
+  background: transparent;
+  border: 1px dashed var(--ink-500);
+  margin-bottom: 1.25rem;
+}
+
+fieldset > button[type="button"]:hover {
+  color: var(--gold-soft);
+  border-color: var(--gold);
+  filter: none;
+}
+
+/* --------------------------------------------------------------------------
+   Form action rows — line up buttons and cancel links
+   -------------------------------------------------------------------------- */
+
+.form-actions,
+form > button[type="submit"] + a,
+form > button + a {
+  vertical-align: middle;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+form > button[type="submit"] {
+  margin-right: 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   Cards & grids (adversaries, custom adversaries, picks)
+   -------------------------------------------------------------------------- */
+
+.adversary-grid,
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.adversary,
+.custom-adversary,
+.pick {
+  background: var(--ink-700);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.adversary:hover,
+.custom-adversary:hover,
+.pick:hover {
+  border-color: var(--ink-500);
+}
+
+/* Collapsible summaries */
+details > summary {
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: var(--gold);
+  transition: transform 0.15s ease;
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+details > summary:hover {
+  background: var(--ink-600);
+}
+
+.custom-adversary > .actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--ink-600);
+  background: var(--ink-800);
+}
+
+.pick > details {
+  border-bottom: 1px solid var(--ink-600);
+}
+
+.pick > label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+.pick > label input {
+  width: 5rem;
+  margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Statblock — the centerpiece card
+   -------------------------------------------------------------------------- */
+
+.statblock {
+  padding: 1.1rem 1.25rem 1.25rem;
+  background:
+    linear-gradient(180deg, rgba(224, 178, 90, 0.05), transparent 120px),
+    var(--ink-800);
+  border-top: 1px solid var(--ink-600);
+}
+
+.statblock > header {
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--gold);
+}
+
+.statblock h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  border: none;
+  padding: 0;
+  color: var(--gold-soft);
+}
+
+.statblock .meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.statblock .description {
+  margin: 0.5rem 0 0;
+  color: var(--text-soft);
+}
+
+.statblock .stats {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.statblock .stats dt {
+  font-weight: 600;
+  color: var(--gold-soft);
+}
+
+.statblock .stats dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.statblock section {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ink-600);
+}
+
+.statblock .feature {
+  margin-bottom: 0.75rem;
+}
+
+.statblock .feature:last-child {
+  margin-bottom: 0;
+}
+
+.statblock .feature strong {
+  color: var(--text);
+}
+
+.statblock .feature p {
+  margin: 0.2rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+/* --------------------------------------------------------------------------
+   Encounters & parties lists
+   -------------------------------------------------------------------------- */
+
+.encounter {
+  background: var(--ink-700);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.encounter > summary {
+  font-size: 1.05rem;
+}
+
+.encounter > .adversary-grid,
+.encounter > a,
+.encounter > button {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+
+.encounter > .adversary-grid {
+  margin-top: 1rem;
+}
+
+.encounter > a {
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.encounter > button {
+  margin-bottom: 1rem;
+}
+
+.party {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.1rem;
+  background: var(--ink-700);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+}
+
+.party strong {
+  color: var(--gold-soft);
+}
+
+.party a,
+.party button {
+  margin-left: auto;
+}
+
+.party a + button,
+.party a ~ button {
+  margin-left: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Encounter budget meter
+   -------------------------------------------------------------------------- */
+
+#budget {
+  margin: 1.5rem 0;
+}
+
+.budget-summary {
+  padding: 1rem 1.25rem;
+  background: var(--ink-800);
+  border: 1px solid var(--ink-600);
+  border-left: 4px solid var(--emerald);
+  border-radius: var(--radius);
+}
+
+.budget-summary.over-budget {
+  border-left-color: var(--crimson);
+  background: rgba(200, 82, 79, 0.08);
+}
+
+.budget-summary p {
+  margin: 0.5rem 0 0;
+  color: var(--text-soft);
+}
+
+.budget-summary p:first-child {
+  margin-top: 0;
+}
+
+.budget-summary strong {
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+.budget-meter {
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ink-600);
+}
+
+.budget-meter::-webkit-progress-bar {
+  background: var(--ink-600);
+  border-radius: 999px;
+}
+
+.budget-meter::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--emerald), var(--gold));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.budget-meter::-moz-progress-bar {
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.over-budget .budget-meter::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--gold), var(--crimson));
+}
+
+.over-budget .budget-meter::-moz-progress-bar {
+  background: var(--crimson);
+}
+
+.budget-adjustments {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   Feature-row editor (custom adversary form)
+   -------------------------------------------------------------------------- */
+
+.feature-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px dashed var(--ink-600);
+}
+
+.feature-row textarea {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.feature-row input {
+  margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Messages
+   -------------------------------------------------------------------------- */
+
+.error {
+  padding: 0.75rem 1rem;
+  color: var(--crimson-soft);
+  background: rgba(200, 82, 79, 0.1);
+  border: 1px solid rgba(200, 82, 79, 0.4);
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  main {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  nav {
+    padding: 0.75rem 1rem;
+  }
+
+  nav > span {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .feature-row {
+    grid-template-columns: 1fr;
+  }
+}

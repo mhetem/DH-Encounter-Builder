@@ -18,6 +18,9 @@ import (
 //go:embed templates/*.html
 var templateFS embed.FS
 
+//go:embed static/*
+var staticFS embed.FS
+
 type Server struct {
 	queries *database.Queries
 	pages   map[string]*template.Template
@@ -75,6 +78,7 @@ func main() {
 	authLimiter := newRateLimiter(0.1, 6)
 
 	mux := http.NewServeMux()
+	mux.Handle("GET /static/", http.FileServer(http.FS(staticFS)))
 	mux.HandleFunc("GET /{$}", srv.handleHome)
 	mux.HandleFunc("GET /adversaries", srv.handleAdversaries)
 	mux.HandleFunc("GET /custom-adversaries", srv.requireAuth(srv.handleCustomAdversaries))
