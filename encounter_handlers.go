@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -23,7 +23,7 @@ func (s *Server) handleEncounters(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := s.queries.ShowAllEncounters(r.Context(), user.ID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -31,7 +31,7 @@ func (s *Server) handleEncounters(w http.ResponseWriter, r *http.Request) {
 	for _, e := range rows {
 		v, err := toEncounterView(e)
 		if err != nil {
-			log.Printf("encounter view: %v", err)
+			slog.Error("build encounter view", "err", err)
 			continue
 		}
 		views = append(views, v)
@@ -47,7 +47,7 @@ func (s *Server) renderEncounterForm(w http.ResponseWriter, r *http.Request, use
 		Column3: "name",
 	})
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -58,7 +58,7 @@ func (s *Server) renderEncounterForm(w http.ResponseWriter, r *http.Request, use
 		Column4: "name",
 	})
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -66,7 +66,7 @@ func (s *Server) renderEncounterForm(w http.ResponseWriter, r *http.Request, use
 	for _, a := range official {
 		v, err := toAdversaryView(a)
 		if err != nil {
-			log.Printf("view: %v", err)
+			slog.Error("build adversary view", "err", err)
 			continue
 		}
 		officialViews = append(officialViews, v)
@@ -76,7 +76,7 @@ func (s *Server) renderEncounterForm(w http.ResponseWriter, r *http.Request, use
 	for _, a := range custom {
 		v, err := toCustomAdversaryView(a)
 		if err != nil {
-			log.Printf("view: %v", err)
+			slog.Error("build adversary view", "err", err)
 			continue
 		}
 		customViews = append(customViews, v)
@@ -84,7 +84,7 @@ func (s *Server) renderEncounterForm(w http.ResponseWriter, r *http.Request, use
 
 	parties, err := s.queries.ListParties(r.Context(), user.ID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -138,14 +138,14 @@ func (s *Server) handleEditEncounterForm(w http.ResponseWriter, r *http.Request)
 			http.Error(w, "encounter not found", http.StatusNotFound)
 			return
 		}
-		log.Printf("get encounter: %v", err)
+		slog.Error("get encounter", "err", err)
 		http.Error(w, "could not load encounter", http.StatusInternalServerError)
 		return
 	}
 
 	view, err := toEncounterView(e)
 	if err != nil {
-		log.Printf("encounter view: %v", err)
+		slog.Error("build encounter view", "err", err)
 		http.Error(w, "could not load encounter", http.StatusInternalServerError)
 		return
 	}
@@ -188,7 +188,7 @@ func (s *Server) buildEncounterAdversaries(r *http.Request, user database.User) 
 		for _, a := range rows {
 			v, err := toAdversaryView(a)
 			if err != nil {
-				log.Printf("view: %v", err)
+				slog.Error("build adversary view", "err", err)
 				continue
 			}
 			entries = append(entries, EncounterAdversary{
@@ -210,7 +210,7 @@ func (s *Server) buildEncounterAdversaries(r *http.Request, user database.User) 
 		for _, a := range rows {
 			v, err := toCustomAdversaryView(a)
 			if err != nil {
-				log.Printf("view: %v", err)
+				slog.Error("build adversary view", "err", err)
 				continue
 			}
 			entries = append(entries, EncounterAdversary{
@@ -260,7 +260,7 @@ func (s *Server) handleEncounterBudget(w http.ResponseWriter, r *http.Request) {
 	party, ok := s.partyFromForm(r, user)
 	if !ok {
 		if err := s.pages["encounterform"].ExecuteTemplate(w, "budget", BudgetSummary{}); err != nil {
-			log.Printf("render budget: %v", err)
+			slog.Error("render budget", "err", err)
 		}
 		return
 	}
@@ -273,13 +273,13 @@ func (s *Server) handleEncounterBudget(w http.ResponseWriter, r *http.Request) {
 
 	picks, err := s.buildEncounterAdversaries(r, user)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
 	summary := computeBudget(settings, picks)
 	if err := s.pages["encounterform"].ExecuteTemplate(w, "budget", summary); err != nil {
-		log.Printf("render budget: %v", err)
+		slog.Error("render budget", "err", err)
 	}
 }
 
@@ -303,7 +303,7 @@ func (s *Server) handleCreateEncounter(w http.ResponseWriter, r *http.Request) {
 
 	entries, err := s.buildEncounterAdversaries(r, user)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 	if len(entries) == 0 {
@@ -323,7 +323,7 @@ func (s *Server) handleCreateEncounter(w http.ResponseWriter, r *http.Request) {
 		UserID:        user.ID,
 		PartyID:       pgtype.Int4{Int32: party.ID, Valid: true},
 	}); err != nil {
-		log.Printf("create encounter: %v", err)
+		slog.Error("create encounter", "err", err)
 		http.Error(w, "could not create encounter", http.StatusInternalServerError)
 		return
 	}
@@ -357,7 +357,7 @@ func (s *Server) handleUpdateEncounter(w http.ResponseWriter, r *http.Request) {
 
 	entries, err := s.buildEncounterAdversaries(r, user)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 	if len(entries) == 0 {
@@ -382,7 +382,7 @@ func (s *Server) handleUpdateEncounter(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "encounter not found", http.StatusNotFound)
 			return
 		}
-		log.Printf("update encounter: %v", err)
+		slog.Error("update encounter", "err", err)
 		http.Error(w, "could not update encounter", http.StatusInternalServerError)
 		return
 	}
@@ -407,7 +407,7 @@ func (s *Server) handleDeleteEncounter(w http.ResponseWriter, r *http.Request) {
 		ID:     int32(id),
 		UserID: user.ID,
 	}); err != nil {
-		log.Printf("delete encounter: %v", err)
+		slog.Error("delete encounter", "err", err)
 		http.Error(w, "could not delete encounter", http.StatusInternalServerError)
 		return
 	}
@@ -424,7 +424,7 @@ func (s *Server) handleExportEncounters(w http.ResponseWriter, r *http.Request) 
 
 	rows, err := s.queries.ShowAllEncounters(r.Context(), user.ID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -432,7 +432,7 @@ func (s *Server) handleExportEncounters(w http.ResponseWriter, r *http.Request) 
 	for _, e := range rows {
 		v, err := toEncounterView(e)
 		if err != nil {
-			log.Printf("encounter view: %v", err)
+			slog.Error("build encounter view", "err", err)
 			continue
 		}
 		views = append(views, v)
@@ -467,14 +467,14 @@ func (s *Server) handleExportEncounter(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "encounter not found", http.StatusNotFound)
 			return
 		}
-		log.Printf("get encounter: %v", err)
+		slog.Error("get encounter", "err", err)
 		http.Error(w, "could not load encounter", http.StatusInternalServerError)
 		return
 	}
 
 	view, err := toEncounterView(e)
 	if err != nil {
-		log.Printf("encounter view: %v", err)
+		slog.Error("build encounter view", "err", err)
 		http.Error(w, "could not load encounter", http.StatusInternalServerError)
 		return
 	}
@@ -485,7 +485,7 @@ func (s *Server) handleExportEncounter(w http.ResponseWriter, r *http.Request) {
 func writeEncounterPDF(w http.ResponseWriter, name string, views []EncounterView) {
 	pdf, err := encounterPDF(views)
 	if err != nil {
-		log.Printf("export pdf: %v", err)
+		slog.Error("export pdf", "err", err)
 		http.Error(w, "could not generate PDF", http.StatusInternalServerError)
 		return
 	}
@@ -493,7 +493,7 @@ func writeEncounterPDF(w http.ResponseWriter, name string, views []EncounterView
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename=%q`, name))
 	w.Header().Set("Content-Length", strconv.Itoa(len(pdf)))
 	if _, err := w.Write(pdf); err != nil {
-		log.Printf("write pdf: %v", err)
+		slog.Error("write pdf", "err", err)
 	}
 }
 

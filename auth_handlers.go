@@ -2,7 +2,7 @@ package main
 
 import (
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 
 	"github.com/jackc/pgx/v5"
@@ -26,8 +26,7 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 
 	hashed, err := auth.HashPassword(password)
 	if err != nil {
-		log.Printf("hash password: %v", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -41,14 +40,12 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 			s.renderSignupError(w, r, "That username is already taken")
 			return
 		}
-		log.Printf("create user: %v", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
 	if err := s.createSession(w, r, user.ID); err != nil {
-		log.Printf("create session: %v", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -71,7 +68,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	user, err := s.queries.GetUserByUsername(r.Context(), username)
 	if err != nil {
 		if !errors.Is(err, pgx.ErrNoRows) {
-			log.Printf("get user: %v", err)
+			slog.Error("get user", "err", err)
 		}
 		s.renderLoginError(w, r, "Invalid username or password")
 		return
@@ -79,8 +76,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	ok, err := auth.CheckPasswordHash(password, user.HashedPassword)
 	if err != nil {
-		log.Printf("check password: %v", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 	if !ok {
@@ -89,8 +85,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := s.createSession(w, r, user.ID); err != nil {
-		log.Printf("create session: %v", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 

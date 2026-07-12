@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -29,7 +29,7 @@ func (s *Server) handleCustomAdversaries(w http.ResponseWriter, r *http.Request)
 
 	user, ok := userFromContext(r)
 	if !ok {
-		log.Println("could not get user")
+		slog.Warn("no user in context")
 		return
 	}
 
@@ -40,7 +40,7 @@ func (s *Server) handleCustomAdversaries(w http.ResponseWriter, r *http.Request)
 		Column4: "name",
 	})
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -49,7 +49,7 @@ func (s *Server) handleCustomAdversaries(w http.ResponseWriter, r *http.Request)
 	for _, row := range rows {
 		v, err := toCustomAdversaryView(row)
 		if err != nil {
-			log.Printf("view: %v", err)
+			slog.Error("build adversary view", "err", err)
 			continue
 		}
 		views = append(views, v)
@@ -61,7 +61,7 @@ func (s *Server) handleCustomAdversaries(w http.ResponseWriter, r *http.Request)
 
 	if r.Header.Get("HX-Request") == "true" {
 		if err := s.pages["customadversaries"].ExecuteTemplate(w, "custom-adversary-list", data); err != nil {
-			log.Printf("render fragment: %v", err)
+			slog.Error("render fragment", "err", err)
 		}
 		return
 	}
@@ -194,7 +194,7 @@ func (s *Server) handleAddCustomAdversary(w http.ResponseWriter, r *http.Request
 
 	form, err := parseCustomAdversaryForm(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		s.clientError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -223,7 +223,7 @@ func (s *Server) handleAddCustomAdversary(w http.ResponseWriter, r *http.Request
 			http.Error(w, "you already have an adversary with that name", http.StatusConflict)
 			return
 		}
-		log.Printf("create custom adversary: %v", err)
+		slog.Error("create custom adversary", "err", err)
 		http.Error(w, "could not create adversary", http.StatusInternalServerError)
 		return
 	}
@@ -246,7 +246,7 @@ func (s *Server) handleUpdateCustomAdversary(w http.ResponseWriter, r *http.Requ
 
 	form, err := parseCustomAdversaryForm(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		s.clientError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -272,7 +272,7 @@ func (s *Server) handleUpdateCustomAdversary(w http.ResponseWriter, r *http.Requ
 			http.Error(w, "adversary not found", http.StatusNotFound)
 			return
 		}
-		log.Printf("update custom adversary: %v", err)
+		slog.Error("update custom adversary", "err", err)
 		http.Error(w, "could not update adversary", http.StatusInternalServerError)
 		return
 	}
@@ -298,7 +298,7 @@ func (s *Server) handleDeleteCustomAdversary(w http.ResponseWriter, r *http.Requ
 		UserID: user.ID,
 	})
 	if err != nil {
-		log.Printf("Could not delete adversary: %v", err)
+		slog.Error("delete custom adversary", "err", err)
 		http.Error(w, "could not delete adversary", http.StatusInternalServerError)
 		return
 	}
@@ -310,7 +310,7 @@ func (s *Server) handleDeleteCustomAdversary(w http.ResponseWriter, r *http.Requ
 		Column4: "name",
 	})
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -318,7 +318,7 @@ func (s *Server) handleDeleteCustomAdversary(w http.ResponseWriter, r *http.Requ
 	for _, row := range rows {
 		v, err := toCustomAdversaryView(row)
 		if err != nil {
-			log.Printf("view: %v", err)
+			slog.Error("build adversary view", "err", err)
 			continue
 		}
 		views = append(views, v)
@@ -326,7 +326,7 @@ func (s *Server) handleDeleteCustomAdversary(w http.ResponseWriter, r *http.Requ
 
 	data := map[string]any{"Adversaries": views}
 	if err := s.pages["customadversaries"].ExecuteTemplate(w, "custom-adversary-list", data); err != nil {
-		log.Printf("render fragment: %v", err)
+		slog.Error("render fragment", "err", err)
 	}
 }
 
@@ -354,14 +354,14 @@ func (s *Server) handleEditCustomAdversaryForm(w http.ResponseWriter, r *http.Re
 			http.Error(w, "adversary not found", http.StatusNotFound)
 			return
 		}
-		log.Printf("get custom adversary: %v", err)
+		slog.Error("get custom adversary", "err", err)
 		http.Error(w, "could not load adversary", http.StatusInternalServerError)
 		return
 	}
 
 	view, err := toCustomAdversaryView(row)
 	if err != nil {
-		log.Printf("view: %v", err)
+		slog.Error("build adversary view", "err", err)
 		http.Error(w, "could not load adversary", http.StatusInternalServerError)
 		return
 	}

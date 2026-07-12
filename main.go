@@ -5,7 +5,7 @@ import (
 	"embed"
 	"fmt"
 	"html/template"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 
@@ -22,21 +22,22 @@ var templateFS embed.FS
 var staticFS embed.FS
 
 type Server struct {
+	db      *pgxpool.Pool
 	queries *database.Queries
 	pages   map[string]*template.Template
 }
 
 var pageFiles = map[string][]string{
-	"home":              {"templates/home.html"},
-	"adversaries":       {"templates/adversaries.html", "templates/adversary-list.html", "templates/statblock.html"},
-	"customadversaries": {"templates/custom-adversaries.html", "templates/custom-adversary-list.html", "templates/statblock.html"},
+	"home":                {"templates/home.html"},
+	"adversaries":         {"templates/adversaries.html", "templates/adversary-list.html", "templates/statblock.html"},
+	"customadversaries":   {"templates/custom-adversaries.html", "templates/custom-adversary-list.html", "templates/statblock.html"},
 	"customadversaryform": {"templates/custom-adversary-form.html"},
 	"encounters":          {"templates/encounters.html", "templates/statblock.html"},
 	"encounterform":       {"templates/encounter-form.html", "templates/encounter-budget.html", "templates/statblock.html"},
 	"parties":             {"templates/parties.html"},
 	"partyform":           {"templates/party-form.html"},
-	"login":             {"templates/login.html"},
-	"signup":            {"templates/signup.html"},
+	"login":               {"templates/login.html"},
+	"signup":              {"templates/signup.html"},
 }
 
 func parsePages() (map[string]*template.Template, error) {
@@ -54,23 +55,28 @@ func parsePages() (map[string]*template.Template, error) {
 
 func main() {
 	ctx := context.Background()
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatalf("Could not get env file: %v", err)
+
+	envErr := godotenv.Load()
+	setupLogger()
+	if envErr != nil {
+		slog.Info("no .env file loaded, using environment", "err", envErr)
 	}
 
 	pool, err := pgxpool.New(ctx, os.Getenv("DB_URL"))
 	if err != nil {
-		log.Fatalf("unable to create connection pool: %v", err)
+		slog.Error("create connection pool", "err", err)
+		os.Exit(1)
 	}
 	defer pool.Close()
 
 	pages, err := parsePages()
 	if err != nil {
-		log.Fatalf("parse templates: %v", err)
+		slog.Error("parse templates", "err", err)
+		os.Exit(1)
 	}
 
 	srv := &Server{
+		db:      pool,
 		queries: database.New(pool),
 		pages:   pages,
 	}
@@ -79,6 +85,8 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.FileServer(http.FS(staticFS)))
+	mux.HandleFunc("GET /healthz", srv.handleHealthz)
+	mux.HandleFunc("GET /health", srv.handleHealthz)
 	mux.HandleFunc("GET /{$}", srv.handleHome)
 	mux.HandleFunc("GET /adversaries", srv.handleAdversaries)
 	mux.HandleFunc("GET /custom-adversaries", srv.requireAuth(srv.handleCustomAdversaries))
@@ -108,7 +116,9 @@ func main() {
 	mux.HandleFunc("POST /login", authLimiter.middleware(srv.requireGuest(srv.handleLogin)))
 	mux.HandleFunc("POST /logout", srv.requireAuth(srv.handleLogout))
 
-	log.Println("listening on :8080")
-	log.Fatal(http.ListenAndServe(":8080", srv.withUser(mux)))
-
+	slog.Info("starting server", "addr", ":8080")
+	if err := http.ListenAndServe(":8080", logRequests(srv.withUser(mux))); err != nil {
+		slog.Error("server stopped", "err", err)
+		os.Exit(1)
+	}
 }

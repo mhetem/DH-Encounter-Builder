@@ -1,15 +1,30 @@
 package main
 
 import (
-	"log"
+	"context"
+	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/mhetem/DHEncounters/internal/database"
 )
 
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "home", nil)
+}
+
+func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+
+	if err := s.db.Ping(ctx); err != nil {
+		http.Error(w, "db unavailable", http.StatusServiceUnavailable)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("ok"))
 }
 
 func (s *Server) handleAdversaries(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +46,7 @@ func (s *Server) handleAdversaries(w http.ResponseWriter, r *http.Request) {
 		Column3: "name",
 	})
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -40,7 +55,7 @@ func (s *Server) handleAdversaries(w http.ResponseWriter, r *http.Request) {
 	for _, row := range rows {
 		v, err := toAdversaryView(row)
 		if err != nil {
-			log.Printf("view: %v", err)
+			slog.Error("build adversary view", "err", err)
 			continue
 		}
 		views = append(views, v)
@@ -52,7 +67,7 @@ func (s *Server) handleAdversaries(w http.ResponseWriter, r *http.Request) {
 
 	if r.Header.Get("HX-Request") == "true" {
 		if err := s.pages["adversaries"].ExecuteTemplate(w, "adversary-list", data); err != nil {
-			log.Printf("render fragment: %v", err)
+			slog.Error("render fragment", "err", err)
 		}
 		return
 	}

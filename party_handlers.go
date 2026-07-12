@@ -3,7 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -50,7 +50,7 @@ func (s *Server) handleParties(w http.ResponseWriter, r *http.Request) {
 
 	parties, err := s.queries.ListParties(r.Context(), user.ID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		s.serverError(w, r, err)
 		return
 	}
 
@@ -74,7 +74,7 @@ func (s *Server) handleCreateParty(w http.ResponseWriter, r *http.Request) {
 
 	form, err := parsePartyForm(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		s.clientError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -84,7 +84,7 @@ func (s *Server) handleCreateParty(w http.ResponseWriter, r *http.Request) {
 		Size:   form.Size,
 		Tier:   form.Tier,
 	}); err != nil {
-		log.Printf("create party: %v", err)
+		slog.Error("create party", "err", err)
 		http.Error(w, "could not create party", http.StatusInternalServerError)
 		return
 	}
@@ -114,7 +114,7 @@ func (s *Server) handleEditPartyForm(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "party not found", http.StatusNotFound)
 			return
 		}
-		log.Printf("get party: %v", err)
+		slog.Error("get party", "err", err)
 		http.Error(w, "could not load party", http.StatusInternalServerError)
 		return
 	}
@@ -141,7 +141,7 @@ func (s *Server) handleUpdateParty(w http.ResponseWriter, r *http.Request) {
 
 	form, err := parsePartyForm(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		s.clientError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -156,7 +156,7 @@ func (s *Server) handleUpdateParty(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "party not found", http.StatusNotFound)
 			return
 		}
-		log.Printf("update party: %v", err)
+		slog.Error("update party", "err", err)
 		http.Error(w, "could not update party", http.StatusInternalServerError)
 		return
 	}
@@ -181,7 +181,7 @@ func (s *Server) handleDeleteParty(w http.ResponseWriter, r *http.Request) {
 		ID:     int32(id),
 		UserID: user.ID,
 	}); err != nil {
-		log.Printf("delete party: %v", err)
+		slog.Error("delete party", "err", err)
 		http.Error(w, "could not delete party", http.StatusInternalServerError)
 		return
 	}

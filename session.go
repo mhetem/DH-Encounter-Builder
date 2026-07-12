@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -62,7 +62,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, dat
 		data["User"] = user
 	}
 	if err := s.pages[page].ExecuteTemplate(w, "layout", data); err != nil {
-		log.Printf("render %s: %v", page, err)
+		slog.Error("render page", "page", page, "err", err)
 	}
 }
 

@@ -65,9 +65,8 @@ func (a Adversary) validate() []string {
 
 func main() {
 	path := "data/adversaries.json"
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatalf("Could not get env file: %v", err)
+	if err := godotenv.Load(); err != nil {
+		log.Printf("no .env file loaded, using environment: %v", err)
 	}
 
 	if len(os.Args) > 1 {
