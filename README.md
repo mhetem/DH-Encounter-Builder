@@ -4,6 +4,17 @@ An encounter builder for the *Daggerheart* tabletop RPG. Browse official
 adversaries, create your own, define player parties, and assemble balanced
 encounters against a difficulty budget — then export them to PDF for the table.
 
+## Demo
+
+![DHEncounters demo](docs/demo.gif)
+
+*Sign up → define a party → assemble a balanced encounter against the live
+difficulty budget → export it to PDF for the table.*
+
+| Adversary catalog | Encounter builder |
+|:---:|:---:|
+| [![Browse and filter the official adversary catalog](docs/adversaries.png)](docs/adversaries.png) | [![Live difficulty-budget encounter builder](docs/encounter-builder.png)](docs/encounter-builder.png) |
+
 ## Features
 
 - Browse and filter the official adversary catalog (by tier and type).
