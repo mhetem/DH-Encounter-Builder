@@ -15,6 +15,17 @@ difficulty budget → export it to PDF for the table.*
 |:---:|:---:|
 | [![Browse and filter the official adversary catalog](docs/adversaries.png)](docs/adversaries.png) | [![Live difficulty-budget encounter builder](docs/encounter-builder.png)](docs/encounter-builder.png) |
 
+## Motivation
+
+Building a balanced *Daggerheart* encounter means tracking a battle-point budget
+against your party's size and tier while juggling adversary tiers and types —
+the kind of bookkeeping that usually ends up in a scratch spreadsheet or a stack
+of sticky notes. DHEncounters turns that into a purpose-built tool: the
+difficulty budget updates live as you add adversaries, your parties and custom
+adversaries persist between sessions, and the finished encounter exports to a
+clean PDF you can bring to the table. It's a small, self-contained app you can
+run yourself, so your prep stays yours.
+
 ## Features
 
 - Browse and filter the official adversary catalog (by tier and type).
@@ -25,6 +36,37 @@ difficulty budget → export it to PDF for the table.*
 - Export encounters to PDF.
 - Username/password accounts with server-side sessions; all party, custom
   adversary, and encounter data is scoped per user.
+
+## Quick Start
+
+Requires Docker. From the project root:
+
+```bash
+echo "DB_PASSWORD=change-me" > .env
+docker compose up -d --build
+```
+
+This starts PostgreSQL, runs migrations, seeds the official adversary catalog,
+and serves the app at **http://localhost:8080**. Open it in a browser and sign
+up to get started.
+
+For local (non-container) development, additional configuration, and how to wipe
+or tail the stack, see [Configuration](#configuration) and [Running](#running).
+
+## Usage
+
+Once the app is running at **http://localhost:8080**:
+
+1. **Sign up** for an account (username + password). All your data is scoped to
+   your account.
+2. **Create a party** — set its size and tier. The party you select drives the
+   difficulty budget for every encounter.
+3. **Browse the adversary catalog**, filtering by tier and type, and optionally
+   **create your own custom adversaries** for anything homebrewed.
+4. **Build an encounter**: pick a party, add adversaries and quantities, and
+   watch the difficulty budget update live to tell you whether the fight is
+   under, at, or over budget.
+5. **Export to PDF** to bring a clean adversary sheet to the table.
 
 ## Tech stack
 
@@ -189,6 +231,30 @@ start a throwaway PostgreSQL container, apply the real goose migrations, and
 exercise the actual HTTP handlers (auth, CRUD, encounter creation, and PDF
 export) end-to-end. The container is created once per run and torn down
 afterward.
+
+## Contributing
+
+Contributions are welcome. A rough workflow:
+
+1. Fork the repository and create a feature branch.
+2. Bring up the local stack (see [Quick Start](#quick-start) or
+   [Running](#running)) and make your change.
+3. If your change touches the database, add a goose migration under
+   `sql/schema/` and the corresponding sqlc query in `sql/queries/`, then
+   regenerate the typed code with `sqlc generate`.
+4. Run `gofmt`/`go vet` and the test suite:
+
+   ```bash
+   go test ./...          # full suite (needs Docker for integration tests)
+   go test -short ./...   # unit tests only
+   ```
+
+5. Keep handlers, templates, and queries consistent with the existing project
+   layout described in [Architecture](#architecture).
+6. Open a pull request describing the change and how you verified it.
+
+Please open an issue first for larger changes or new features so the approach
+can be discussed before you invest the work.
 
 ## Health check
 
